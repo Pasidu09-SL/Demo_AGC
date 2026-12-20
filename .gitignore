@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.env*
+*.tsbuildinfo
+next-env.d.ts
+*.log
+.DS_Store
+*.pem
+*.sql
+public/uploads/
+AGC-Presentation.zip
