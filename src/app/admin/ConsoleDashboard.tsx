@@ -433,7 +433,7 @@ function InfiniteScrollSentinel({
 
 const adminOnlyTabs = new Set(["accounts", "db_maintenance", "audit_logs", "email_templates"]);
 
-export default function ConsoleDashboard({ role }: { role: "Staff" | "Administrator" }) {
+export default function ConsoleDashboard({ role }: { role: "Staff" | "Administrator" | null }) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<
     | "dashboard"
@@ -1275,9 +1275,8 @@ export default function ConsoleDashboard({ role }: { role: "Staff" | "Administra
   };
 
   // Staff Authentication States
-  const [staffUser, setStaffUser] = useState<Pick<Staff, "name" | "role" | "username"> | null>(role === "Staff" ? demoStaff : demoAdmin);
+  const staffUser = role === "Staff" ? demoStaff : role === "Administrator" ? demoAdmin : null;
   const [loginUsername, setLoginUsername] = useState("");
-  const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState<string | null>(null);
 
   // Staff Account Registry States
@@ -1290,18 +1289,6 @@ export default function ConsoleDashboard({ role }: { role: "Staff" | "Administra
   const [newStaffRole, setNewStaffRole] = useState<"Staff" | "Administrator">(
     "Staff",
   );
-
-  // Toggle Password View & Reset Modal States
-  const [showLoginPassword, setShowLoginPassword] = useState(false);
-  const [showResetPasswordModal, setShowResetPasswordModal] = useState(false);
-  const [resetUsername, setResetUsername] = useState("");
-  const [resetEmail, setResetEmail] = useState("");
-  const [resetOtp, setResetOtp] = useState("");
-  const [resetNewPassword, setResetNewPassword] = useState("");
-  const [resetConfirmPassword, setResetConfirmPassword] = useState("");
-  const [resetStep, setResetStep] = useState<1 | 2>(1);
-  const [resetError, setResetError] = useState<string | null>(null);
-  const [resetSuccess, setResetSuccess] = useState<string | null>(null);
 
   // Global loading / error
   const [loading, setLoading] = useState(false);
@@ -5181,114 +5168,12 @@ export default function ConsoleDashboard({ role }: { role: "Staff" | "Administra
     );
   };
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    setLoginError(null);
-    setLoading(true);
-    try {
-      const res = await fetch("/api/admin/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: loginUsername,
-          password: loginPassword,
-        }),
-      });
-      const json = await res.json();
-      if (res.ok && json.success) {
-        setStaffUser(json.user);
-        setLoginUsername("");
-        setLoginPassword("");
-      } else {
-        setLoginError(json.error || "Invalid username or password.");
-      }
-    } catch {
-      setLoginError("A network error occurred. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleRequestResetOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setResetError(null);
-    setResetSuccess(null);
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(resetEmail.trim())) {
-      setResetError("Invalid email address format.");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const res = await fetch("/api/admin/auth/reset-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "request_otp",
-          username: resetUsername,
-          email: resetEmail,
-        }),
-      });
-      const json = await res.json();
-      if (res.ok && json.success) {
-        setResetSuccess(json.message);
-        setResetStep(2);
-      } else {
-        setResetError(json.error || "Failed to request password reset.");
-      }
-    } catch {
-      setResetError("Network error occurred.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleVerifyAndResetPassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setResetError(null);
-    setResetSuccess(null);
-
-    const passwordValidation = validatePasswordStrength(resetNewPassword);
-    if (!passwordValidation.isValid) {
-      setResetError(passwordValidation.error || "Weak password.");
-      return;
-    }
-
-    if (resetNewPassword !== resetConfirmPassword) {
-      setResetError("Passwords do not match.");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const res = await fetch("/api/admin/auth/reset-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "verify_and_reset",
-          username: resetUsername,
-          otpCode: resetOtp,
-          newPassword: resetNewPassword,
-        }),
-      });
-      const json = await res.json();
-      if (res.ok && json.success) {
-        setResetSuccess(json.message);
-        setResetNewPassword("");
-        setResetConfirmPassword("");
-        setTimeout(() => {
-          setShowResetPasswordModal(false);
-        }, 3000);
-      } else {
-        setResetError(json.error || "Failed to reset password.");
-      }
-    } catch {
-      setResetError("Network error occurred.");
-    } finally {
-      setLoading(false);
-    }
+    const username = loginUsername.trim().toLowerCase();
+    if (username === "admin") router.push("/admin/");
+    else if (username === "staff" || username === demoStaff.username) router.push("/staff/");
+    else setLoginError("Use admin or staff to enter the demo.");
   };
 
   const handleLogout = async () => {
@@ -5300,9 +5185,7 @@ export default function ConsoleDashboard({ role }: { role: "Staff" | "Administra
         try {
           const res = await fetch("/api/admin/auth/logout", { method: "POST" });
           if (res.ok) {
-            setStaffUser(null);
-            setActiveTab("degrees");
-            triggerAlert(true, "Logged out successfully.");
+            router.replace("/");
           } else {
             triggerAlert(false, "Logout failed.");
           }
@@ -7551,10 +7434,10 @@ export default function ConsoleDashboard({ role }: { role: "Staff" | "Administra
               <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-blue-500 via-sky-500 to-blue-600" />
               <CardHeader className="space-y-1 pb-6">
                 <CardTitle className="text-xl font-extrabold text-slate-900 dark:text-white">
-                  Staff Authenticator
+                  Demo Sign In
                 </CardTitle>
                 <CardDescription className="text-xs text-slate-500 dark:text-slate-400">
-                  Enter credentials to access administrative systems.
+                  Enter <strong>admin</strong> or <strong>staff</strong> to explore the demo. No password is required.
                 </CardDescription>
               </CardHeader>
 
@@ -7570,62 +7453,12 @@ export default function ConsoleDashboard({ role }: { role: "Staff" | "Administra
                     <Input
                       id="loginUsername"
                       type="text"
-                      placeholder="admin"
+                      placeholder="admin or staff" autoComplete="off"
                       value={loginUsername}
                       onChange={(e) => setLoginUsername(e.target.value)}
                       required
                       className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-xl text-sm h-11"
                     />
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex justify-between items-center">
-                      <Label
-                        htmlFor="loginPassword"
-                        className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider"
-                      >
-                        Password
-                      </Label>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setResetUsername("");
-                          setResetEmail("");
-                          setResetOtp("");
-                          setResetNewPassword("");
-                          setResetConfirmPassword("");
-                          setResetStep(1);
-                          setResetError(null);
-                          setResetSuccess(null);
-                          setShowResetPasswordModal(true);
-                        }}
-                        className="text-xs font-bold text-blue-600 hover:text-blue-700 dark:text-blue-500 dark:hover:text-blue-400 hover:underline focus:outline-none"
-                      >
-                        Forgot Password?
-                      </button>
-                    </div>
-                    <div className="relative">
-                      <Input
-                        id="loginPassword"
-                        type={showLoginPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        value={loginPassword}
-                        onChange={(e) => setLoginPassword(e.target.value)}
-                        required
-                        className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-xl text-sm h-11 pr-10"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowLoginPassword((prev) => !prev)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-650 dark:text-slate-500 dark:hover:text-slate-350 focus:outline-none flex items-center justify-center"
-                      >
-                        {showLoginPassword ? (
-                          <EyeOff className="h-4 w-4" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
-                      </button>
-                    </div>
                   </div>
 
                   <Button
@@ -7644,179 +7477,6 @@ export default function ConsoleDashboard({ role }: { role: "Staff" | "Administra
             </Card>
           </div>
         </main>
-
-        {showResetPasswordModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-sm">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 w-full max-w-md shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowResetPasswordModal(false);
-                  setResetConfirmPassword("");
-                  setResetNewPassword("");
-                }}
-                className="absolute right-4 top-4 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 transition-colors p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
-              >
-                <X className="h-4 w-4" />
-              </button>
-
-              <h3 className="text-base font-bold text-slate-955 dark:text-white mb-2">
-                Forgot Staff Password
-              </h3>
-              <p className="text-xs text-slate-500 mb-4 leading-relaxed">
-                Confirm your account credentials to receive a verification OTP
-                code on your registered email address.
-              </p>
-
-              {resetError && (
-                <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 rounded-xl text-xs font-semibold text-red-655 dark:text-red-400 leading-relaxed whitespace-pre-wrap">
-                  {resetError}
-                </div>
-              )}
-
-              {resetSuccess && (
-                <div className="mb-4 p-3 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 rounded-xl text-xs font-semibold text-emerald-600 dark:text-emerald-450 leading-relaxed">
-                  {resetSuccess}
-                </div>
-              )}
-
-              {resetStep === 1 ? (
-                <form onSubmit={handleRequestResetOtp} className="space-y-4">
-                  <div className="space-y-1.5">
-                    <Label
-                      htmlFor="resetUsername"
-                      className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400"
-                    >
-                      Username
-                    </Label>
-                    <Input
-                      id="resetUsername"
-                      required
-                      placeholder="e.g. admin"
-                      value={resetUsername}
-                      onChange={(e) => setResetUsername(e.target.value)}
-                      className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600 text-xs rounded-lg h-9"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label
-                      htmlFor="resetEmail"
-                      className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400"
-                    >
-                      Registered Email Address
-                    </Label>
-                    <Input
-                      id="resetEmail"
-                      required
-                      type="email"
-                      placeholder="e.g. admin@rjt.ac.lk"
-                      value={resetEmail}
-                      onChange={(e) => setResetEmail(e.target.value)}
-                      className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600 text-xs rounded-lg h-9"
-                    />
-                  </div>
-
-                  <Button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold h-9 text-xs rounded-lg mt-2 shadow"
-                  >
-                    {loading ? (
-                      <Loader2 className="h-4 w-4 animate-spin mx-auto" />
-                    ) : (
-                      "Request Verification Code"
-                    )}
-                  </Button>
-                </form>
-              ) : (
-                <form
-                  onSubmit={handleVerifyAndResetPassword}
-                  className="space-y-4"
-                >
-                  <div className="space-y-1.5">
-                    <Label
-                      htmlFor="resetOtp"
-                      className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400"
-                    >
-                      6-Digit OTP Code
-                    </Label>
-                    <Input
-                      id="resetOtp"
-                      required
-                      placeholder="••••••"
-                      maxLength={6}
-                      value={resetOtp}
-                      onChange={(e) => setResetOtp(e.target.value)}
-                      className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600 text-xs rounded-lg h-9 tracking-widest text-center font-bold font-mono"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label
-                      htmlFor="resetNewPassword"
-                      className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400"
-                    >
-                      New Password
-                    </Label>
-                    <Input
-                      id="resetNewPassword"
-                      required
-                      type="password"
-                      placeholder="••••••••"
-                      value={resetNewPassword}
-                      onChange={(e) => setResetNewPassword(e.target.value)}
-                      className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600 text-xs rounded-lg h-9"
-                    />
-                    <p className="text-[10px] text-slate-400 dark:text-slate-500 leading-tight">
-                      Must be at least 6 characters with 1 uppercase, 1 lowercase, 1 number, and 1 special character.
-                    </p>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label
-                      htmlFor="resetConfirmPassword"
-                      className="text-[10px] uppercase font-bold text-slate-555"
-                    >
-                      Confirm New Password
-                    </Label>
-                    <Input
-                      id="resetConfirmPassword"
-                      required
-                      type="password"
-                      placeholder="••••••••"
-                      value={resetConfirmPassword}
-                      onChange={(e) => setResetConfirmPassword(e.target.value)}
-                      className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600 text-xs rounded-lg h-9"
-                    />
-                  </div>
-
-                  <div className="flex gap-2.5 mt-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setResetStep(1)}
-                      className="flex-1 text-slate-600 border-slate-200 h-9 text-xs rounded-lg"
-                    >
-                      Back
-                    </Button>
-                    <Button
-                      type="submit"
-                      disabled={loading}
-                      className="flex-[2] bg-blue-600 hover:bg-blue-700 text-white font-bold h-9 text-xs rounded-lg shadow"
-                    >
-                      {loading ? (
-                        <Loader2 className="h-4 w-4 animate-spin mx-auto" />
-                      ) : (
-                        "Verify & Reset Password"
-                      )}
-                    </Button>
-                  </div>
-                </form>
-              )}
-            </div>
-          </div>
-        )}
 
         {/* Footer */}
         <footer className="py-6 border-t border-slate-200 dark:border-slate-900 transition-colors duration-200">

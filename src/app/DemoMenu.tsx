@@ -5,11 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight, BadgeCheck, BookOpen, Check, ChevronUp, GraduationCap,
-  LayoutDashboard, LayoutGrid, RotateCcw, Users,
+  LayoutDashboard, LayoutGrid, LogIn, RotateCcw, Users,
 } from "lucide-react";
 import { storageKey } from "@/demo";
 
 const portals = [
+  { href: "/", label: "Sign in", icon: LogIn },
   { href: "/admin/", label: "Admin console", icon: LayoutDashboard },
   { href: "/staff/", label: "Staff portal", icon: Users },
   { href: "/student/", label: "Student registration", icon: GraduationCap },
@@ -24,7 +25,7 @@ function resetDemo() {
 }
 
 export default function DemoMenu() {
-  const path = usePathname().replace(/\/$/, "") || "/admin";
+  const path = usePathname().replace(/\/$/, "");
 
   return (
     <details className="group fixed bottom-3 right-3 z-[9999] max-h-[calc(100dvh-1.5rem)] max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950 text-sm text-white shadow-xl">

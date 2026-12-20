@@ -1,6 +1,8 @@
 # Graduation Console demo
 
-Run `node serve.mjs` in this folder with Node.js 24 LTS, then open [the dashboard](http://127.0.0.1:3010/). The built site runs locally without a database, credentials or an internet connection. Press Ctrl+C in the terminal to stop it.
+Run `node serve.mjs` in this folder with Node.js 24 LTS, then open [the sign-in page](http://127.0.0.1:3010/). The built site runs locally without a database, credentials or an internet connection. Press Ctrl+C in the terminal to stop it.
+
+Enter **admin** for the administrator dashboard or **staff** for the Exam Division staff dashboard. Select **Sign In**. This is a simulated login with no password or access restrictions.
 
 Open **Demo · Switch portal** in the bottom-right corner to change roles. The blue button marks the current portal. Stay in the same browser tab so each portal sees the changes you make.
 
@@ -48,7 +50,7 @@ This is the Exam Division coordinator’s view of the console. **Academic staff*
 2. Switch to **Student registration**, choose attendance and submit. The photo and receipt are already attached.
 3. Switch to **Staff portal**, open **Split Audit Center**, find **DEMO/FS/1007** and approve the submission.
 4. Return to **Student registration** to show the result, then demonstrate the academic staff and verification portals.
-5. Choose **Reset demo** from the switcher to restore the original sample records and return to the dashboard.
+5. Choose **Reset demo** from the switcher to restore the original sample records and return to the sign-in page.
 
 ## Demo limits
 
