@@ -59,3 +59,9 @@ Server-only actions such as sending emails, importing spreadsheets, creating acc
 ## Development
 
 The included `out/` folder is ready to serve. To rebuild from source, run `npm ci` once and `npm run build` after editing. Use `npm start` to preview that build. For live editing, stop the preview first and run `npm run dev` on the same port. The built preview is best for presentations because development mode can compile a portal on its first visit.
+
+## GitHub Pages
+
+In the [repository Pages settings](https://github.com/Pasidu09-SL/Demo_AGC/settings/pages), select **GitHub Actions** under **Build and deployment → Source**. The workflow in `.github/workflows/pages.yml` builds and deploys the static `out/` directory on pushes to `main`. You can also run it manually from **Actions → Deploy demo to GitHub Pages → Run workflow**.
+
+After deployment, open [the hosted demo](https://pasidu09-sl.github.io/Demo_AGC/). The workflow gets the site prefix from GitHub Pages. Leave `NEXT_PUBLIC_BASE_PATH` unset locally. Keep the generated `out/` directory ignored and use fictional data only. Anyone who can open the demo can switch roles.

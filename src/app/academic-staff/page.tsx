@@ -1,5 +1,6 @@
 'use client';
 
+import { sitePath } from "@/sitePath";
 import {demoFetch as fetch, readDemo, academicProfile, demoSessions} from "@/demo";
 import React, { useEffect, useState, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -574,7 +575,7 @@ function StaffPortalContent() {
         <header className="border-b border-slate-200 dark:border-slate-900 bg-white dark:bg-slate-950 md:bg-white/70 md:dark:bg-slate-950/70 md:backdrop-blur-md sticky top-0 z-50 px-3.5 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 mr-2 sm:mr-4">
             <img
-              src="/templates/RUSL.png"
+              src={sitePath("/templates/RUSL.png")}
               alt="Rajarata University Emblem"
               className="h-8 sm:h-9.5 w-auto object-contain shrink-0"
             />
@@ -599,7 +600,7 @@ function StaffPortalContent() {
           <div className="flex-1 space-y-3 sm:space-y-4 lg:space-y-6 lg:max-w-md w-full text-center lg:text-left">
             {/* University Crest Logo */}
             <div className="flex items-center justify-center lg:justify-start">
-              <img src="/templates/RUSL.png" alt="Rajarata University of Sri Lanka Logo" className="w-24 h-16 sm:w-32 sm:h-24 object-contain" />
+              <img src={sitePath("/templates/RUSL.png")} alt="Rajarata University of Sri Lanka Logo" className="w-24 h-16 sm:w-32 sm:h-24 object-contain" />
             </div>
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-semibold border border-blue-500/20 dark:border-blue-500/25">
@@ -795,7 +796,7 @@ function StaffPortalContent() {
       <header className="border-b border-slate-200 dark:border-slate-900 bg-white dark:bg-slate-950 md:bg-white/70 md:dark:bg-slate-950/70 md:backdrop-blur-md sticky top-0 z-50 px-3.5 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 mr-2 sm:mr-4">
           <img
-            src="/templates/RUSL.png"
+            src={sitePath("/templates/RUSL.png")}
             alt="Rajarata University Emblem"
             className="h-8 sm:h-9.5 w-auto object-contain shrink-0"
           />

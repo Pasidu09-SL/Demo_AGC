@@ -1,5 +1,6 @@
 'use client';
 
+import { sitePath } from "@/sitePath";
 import {demoFetch as fetch, readDemo, studentProfile} from "@/demo";
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -539,7 +540,7 @@ export default function StudentDashboard() {
       <header className="border-b border-slate-200 dark:border-slate-900 bg-white dark:bg-slate-950 md:bg-white/70 md:dark:bg-slate-950/70 md:backdrop-blur-md sticky top-0 z-50 px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between">
         <div className="flex items-center gap-3 min-w-0 flex-1 mr-4">
           <img
-            src="/templates/RUSL.png"
+            src={sitePath("/templates/RUSL.png")}
             alt="Rajarata University Emblem"
             className="h-8 sm:h-9.5 w-auto object-contain shrink-0"
           />

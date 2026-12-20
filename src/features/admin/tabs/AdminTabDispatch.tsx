@@ -1,6 +1,7 @@
 // Extracted from src/app/admin/page.tsx (AdminDashboard) - tab: dispatch
 "use client";
 
+import { sitePath } from "@/sitePath";
 import { demoFetch as fetch } from "@/demo";
 import React from "react";
 import { Button } from "@/components/ui/button";
@@ -413,7 +414,7 @@ export function AdminTabDispatch({
                                     </TableCell>
                                   </TableRow>) : (visibleDispatcherStudents.slice(0, visibleDispatcherCount).map((student: any, index: any) => {
               const isChecked = selectedDispatcherStudents.includes(student.id);
-              const magicLink = `${window.location.origin}/student/`;
+              const magicLink = `${window.location.origin}${sitePath("/student/")}`;
               return (<TableRow key={student.id} className="border-b border-slate-200 dark:border-slate-900 hover:bg-slate-100/30 dark:hover:bg-slate-900/10 transition-colors">
                                         <TableCell className="px-4 py-2.5 text-center">
                                           <input type="checkbox" checked={isChecked} onChange={(e: any) => {

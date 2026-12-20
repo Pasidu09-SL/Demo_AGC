@@ -1,5 +1,6 @@
 "use client";
 
+import { sitePath } from "@/sitePath";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -19,7 +20,7 @@ const portals = [
 function resetDemo() {
   sessionStorage.removeItem(storageKey);
   sessionStorage.removeItem("staff_procession_prefixes");
-  location.assign("/");
+  location.assign(sitePath("/"));
 }
 
 export default function DemoMenu() {

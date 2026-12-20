@@ -147,13 +147,13 @@
 
 @font-face {
   font-family: 'Monotype Corsiva';
-  src: url('/templates/texgyrechorus-mediumitalic.otf') format('opentype');
+  src: url('../../public/templates/texgyrechorus-mediumitalic.otf') format('opentype');
   font-weight: normal;
   font-style: normal;
 }
 @font-face {
   font-family: 'Monotype Corsiva';
-  src: url('/templates/texgyrechorus-mediumitalic.otf') format('opentype');
+  src: url('../../public/templates/texgyrechorus-mediumitalic.otf') format('opentype');
   font-weight: bold;
   font-style: normal;
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { sitePath } from "@/sitePath";
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -406,7 +407,7 @@ export function AdminLandingPage({
             <div className="relative group p-3.5 bg-white/10 dark:bg-white/15 rounded-2xl border border-white/20 shadow-xl backdrop-blur-md flex items-center justify-center">
               <div className="absolute -inset-2 bg-gradient-to-r from-blue-500/20 to-indigo-500/20 rounded-3xl blur-md pointer-events-none group-hover:opacity-100 transition-opacity" />
               <img
-                src="/templates/RUSL.png"
+                src={sitePath("/templates/RUSL.png")}
                 alt="Rajarata University Emblem"
                 className="h-24 sm:h-28 md:h-32 w-auto object-contain relative z-10 drop-shadow-md"
               />

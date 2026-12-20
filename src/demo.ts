@@ -1,3 +1,4 @@
+import { sitePath } from "@/sitePath";
 import { DEFAULT_LAYOUT } from "./layoutDefaults";
 
 export const storageKey = "agc-demo-v1";
@@ -41,8 +42,8 @@ function seed(): Store {
       gpa:(3.9-i%13/10).toFixed(2),class:["First Class","Second Class Upper Division","Second Class Lower Division","Pass"][i%4],
       attending_convocation:attending,attendance_confirmed:submitted,confirmed_at:submitted?day(-2):null,
       verification_status:approved?"Approved":correction?"Name Correction Requested":"Pending Verification",
-      name_correction_request:correction?first+" D. "+last:null,name_correction_proof_path:correction?"/sample.svg":null,
-      profile_photo_path:"/portrait.svg",payment_slip_path:"/sample.svg",email_sent:i<90,confirmation_email_sent:approved,
+      name_correction_request:correction?first+" D. "+last:null,name_correction_proof_path:correction?sitePath("/sample.svg"):null,
+      profile_photo_path:sitePath("/portrait.svg"),payment_slip_path:sitePath("/sample.svg"),email_sent:i<90,confirmation_email_sent:approved,
       session_number:d.session_number,seat_number:approved&&attending==="true"?1+Math.floor(i/2):null,
       certificate_number:approved?String(20260001+i):null,import_order:i+1,effective_date:day(-60),graduation_date:day(35)};
   });
@@ -100,7 +101,7 @@ export async function demoFetch(input: RequestInfo | URL, init:RequestInit={}): 
   }
   const unavailable=()=>Response.json({success:false,error:"This server operation is unavailable in the offline demo."},{status:501});
   switch(path){
-    case "auth/session": case "auth/login": return ok(null,{user:location.pathname.split("/")[1]==="staff"?demoStaff:demoAdmin});
+    case "auth/session": case "auth/login": return ok(null,{user:location.pathname.startsWith(sitePath("/staff/"))?demoStaff:demoAdmin});
     case "auth/logout": case "student/auth/logout": case "academic-staff/logout": return ok();
     case "registration-status":{
       const open=(t:Row)=>!t.is_manually_closed&&Date.parse(t.open_date)<=Date.now()&&Date.parse(t.close_date)>Date.now();

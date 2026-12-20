@@ -1,4 +1,5 @@
 "use client";
+import { sitePath } from "@/sitePath";
 import {useState,useEffect} from "react";
 import {readDemo} from "@/demo";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -54,7 +55,7 @@ export default function VerifyPage() {
         {/* Header Branding */}
         <div className="text-center mb-6 flex flex-col items-center">
           <img
-            src="/templates/RUSL.png"
+            src={sitePath("/templates/RUSL.png")}
             alt="Rajarata University Emblem"
             className="h-14 sm:h-16 w-auto object-contain mb-3"
           />
@@ -188,7 +189,7 @@ export default function VerifyPage() {
             )}
 
             <div className="text-center">
-              <a href="/verify/" className="inline-flex items-center justify-center rounded-xl font-bold gap-2 px-4 py-2 border border-slate-200 hover:bg-slate-100 dark:border-slate-800 dark:hover:bg-slate-900 transition-colors text-sm text-slate-800 dark:text-slate-200">
+              <a href={sitePath("/verify/")} className="inline-flex items-center justify-center rounded-xl font-bold gap-2 px-4 py-2 border border-slate-200 hover:bg-slate-100 dark:border-slate-800 dark:hover:bg-slate-900 transition-colors text-sm text-slate-800 dark:text-slate-200">
                 <ArrowLeft className="h-4 w-4" />
                 Verify Another Certificate
               </a>

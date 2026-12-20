@@ -1,5 +1,6 @@
 "use client";
 
+import { sitePath } from "@/sitePath";
 import {demoAdmin, demoStaff, demoFetch} from "@/demo";
 import React, { useEffect, useState, useRef } from "react";
 import {
@@ -4406,11 +4407,11 @@ export default function ConsoleDashboard({ role }: { role: "Staff" | "Administra
       "The uploaded payment slip is blurry and could not be verified by the admin panel.";
     const mockMagicLink =
       typeof window !== "undefined"
-        ? `${window.location.origin}/student/`
+        ? `${window.location.origin}${sitePath("/student/")}`
         : "";
     const mockLoginLink =
       typeof window !== "undefined"
-        ? `${window.location.origin}/student/`
+        ? `${window.location.origin}${sitePath("/student/")}`
         : "";
 
     html = html
@@ -7493,7 +7494,7 @@ export default function ConsoleDashboard({ role }: { role: "Staff" | "Administra
         <header className="border-b border-slate-200 dark:border-slate-900 bg-white/70 dark:bg-slate-950/70 backdrop-blur-md sticky top-0 z-50 px-4 sm:px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3 min-w-0 flex-1 mr-4">
             <img
-              src="/templates/RUSL.png"
+              src={sitePath("/templates/RUSL.png")}
               alt="Rajarata University Emblem"
               className="h-8 sm:h-9.5 w-auto object-contain shrink-0"
             />
@@ -7518,7 +7519,7 @@ export default function ConsoleDashboard({ role }: { role: "Staff" | "Administra
           <div className="flex-1 space-y-6 lg:max-w-md">
             <div className="flex items-center">
               <img
-                src="/templates/RUSL.png"
+                src={sitePath("/templates/RUSL.png")}
                 alt="Rajarata University of Sri Lanka Logo"
                 className="w-30 h-25 object-contain"
               />
@@ -7903,7 +7904,7 @@ export default function ConsoleDashboard({ role }: { role: "Staff" | "Administra
       <header className="border-b border-slate-200 dark:border-slate-900 bg-white/70 dark:bg-slate-950/70 backdrop-blur-md sticky top-0 z-50 px-4 sm:px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3 min-w-0 flex-1 mr-4">
           <img
-            src="/templates/RUSL.png"
+            src={sitePath("/templates/RUSL.png")}
             alt="Rajarata University Emblem"
             className="h-8 sm:h-9.5 w-auto object-contain shrink-0"
           />
@@ -10662,7 +10663,7 @@ export default function ConsoleDashboard({ role }: { role: "Staff" | "Administra
             icon: <ExternalLink className="h-4 w-4" />,
             description: "Open public credential verification page (/verify)",
             onExecute: () => {
-              window.open("/verify", "_blank");
+              window.open(sitePath("/verify/"), "_blank");
             },
           },
           {
